@@ -1,0 +1,99 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+	<meta charset="utf-8">
+	<meta http-equiv="X-UA-Compatible" content="IE=edge">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.4.1/css/bootstrap.min.css" integrity="sha384-Vkoo8x4CGsO3+Hhxv8T/Q5PaXtkKtu6ug5TOeNV6gBiFeWPGFN9MuhOf23Q9Ifjh" crossorigin="anonymous">
+    <script src="https://code.jquery.com/jquery-3.6.0.js" integrity="sha256-H+K7U5CnXl1h5ywQfKtSj8PCmoN9aaq30gDh27Xc0jk=" crossorigin="anonymous"></script>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.3/umd/popper.min.js" integrity="sha384-ZMP7rVo3mIykV+2+9J3UJ46jBk0WLaUAdn689aCwoqbBJiSnjAK/l8WvCWPIPm49" crossorigin="anonymous"></script>
+    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/js/bootstrap.min.js" integrity="sha384-JZR6Spejh4U02d8jOt6vLEHfe/JQGiRRSQQxSfFWpi1MquVdAyjUar5+76PVCmYl" crossorigin="anonymous"></script>
+
+
+	<title>Registration Form</title>
+
+	<link rel="stylesheet" href="{% static 'shop/form-register.css' %}">
+
+</head>
+<body>
+    <div class="row">
+        <div class="col-md-12">
+           <nav class="navbar navbar-expand-lg navbar-light bg-primary">
+               <a class="navbar-brand text-white" href="#">CED ONLINE STORE</a>
+               <div class="collapse navbar-collapse" id="navbarNav">
+               </div>
+           </nav>
+
+    <div class="main-content">
+
+        <!-- You only need this form and the form-register.css -->
+
+        <form class="form-register" method="POST" action="#">
+            {% csrf_token %}
+
+            <div class="form-register-with-email">
+
+                <div class="form-white-background">
+
+                    <div class="form-title-row">
+                        <h1>Create an account</h1>
+                    </div>
+
+                    <div class="form-row">
+                        <label>
+                            <span>{{ form.username.label }}</span>
+                            {{ form.username }}
+                        </label>
+                    </div>
+
+                    <div class="form-row">
+                        <label>
+                            <span>{{ form.email.label }}</span>
+                            {{ form.email }}
+                        </label>
+                    </div>
+
+                    <div class="form-row">
+                        <label>
+                            <span>{{ form.password1.label }}</span>
+                            {{ form.password1 }}
+                        </label>
+                    </div>
+
+                    <div class="form-row">
+                        <label>
+                            <span>{{ form.password2.label }}</span>
+                            {{ form.password2 }}
+                        </label>
+                    </div>
+
+                    <div class="form-row">
+                        <label class="form-checkbox">
+                            <input type="checkbox" name="checkbox" checked>
+                            <span>I agree to the <a href="#">terms and conditions</a></span>
+                        </label>
+                    </div>
+
+                    <div class="form-row">
+                        <input type="submit" name="Create User">
+                    </div>
+                    {{form.errors}}<br>
+
+                    <a href="{% url 'login' %}" class="form-log-in-with-existing">Already have an account? Login here &rarr;</a>
+                </div>
+
+                
+
+            </div>
+
+        </form>
+
+    </div>
+
+</body>
+
+</html>
