@@ -11,6 +11,7 @@ from unicodedata import category
 from ckeditor.fields import RichTextField
 from django.contrib.auth.models import User
 from django.db import models
+from django.forms import ValidationError
 from django.utils import timezone
 
 
@@ -40,65 +41,28 @@ class Products(models.Model):
             url = ''
         return url
 
-
-class Customer(models.Model):
-    user = models.OneToOneField(User, blank=True,null=True, on_delete=models.CASCADE)
-    name = models.CharField(max_length=200, null=True)
-    email = models.CharField(max_length=200)
-
-    def __str__(self):
-        return str(self.name)
-
-
-
-class Order(models.Model):
-	customer = models.ForeignKey(Customer, on_delete=models.CASCADE, null=True, blank=True)
+class Order_request(models.Model):
+	customer = models.CharField(max_length=100)
 	date_ordered = models.DateTimeField(auto_now_add=True)
-	complete = models.BooleanField(default=False)
-	transaction_id = models.CharField(max_length=100, null=True)
 	total = models.FloatField(max_length=15,null=True, blank=True)
-	shipping = models.CharField(max_length=50, blank=True, null=True)
 	phone = models.CharField(max_length=15, blank=True, null=True)
-	date_ordered = models.DateTimeField(auto_now_add=True)
-	delivery = models.CharField(max_length=200, default="3-20 business days", blank=True, null=True)
+	email = models.CharField(max_length=15, blank=True, null=True)
+	items = models.CharField(max_length=255)
+	order_total = models.CharField(max_length=15)
+	
 	def __str__(self):
-		return str(self.id)
+		return str(self.customer)
+
+	class Meta:
+		verbose_name = "Order Request"
+		verbose_name_plural = "Order Requests"
 		
 	'''@property
 	def shipping(self):
 		orderitems = self.orderitem_set.all()
 		return shipping'''
 
-	@property
-	def get_cart_total(self):
-		orderitems = self.orderitem_set.all()
-		total = sum([item.get_total for item in orderitems])
-		return total 
-
-	@property
-	def get_cart_items(self):
-		orderitems = self.orderitem_set.all()
-		total = sum([item.quantity for item in orderitems])
-		return total
 		
-	def order_del(request):
-		days = timezone.now() - datetime.timedelta(days=7)
-		if Order.objects.filter(date_ordered=days) & Order.complete==False:
-			Order.delete()
-		
-class OrderItem(models.Model):
-	product = models.ForeignKey(Products, on_delete=models.SET_NULL, null=True)
-	order = models.ForeignKey(Order, on_delete=models.SET_NULL, null=True)
-	quantity = models.IntegerField(default=0, null=True, blank=True)
-	date_added = models.DateTimeField(auto_now_add=True)
-
-	@property
-	def get_total(self):
-		total = self.product.price * self.quantity
-		return total
-
-
-
 class Slides(models.Model):
 	title = models.CharField(max_length=90, blank=True, null=True)
 	subtitle = models.CharField(max_length=200, blank=True, null=True)
@@ -106,6 +70,10 @@ class Slides(models.Model):
 	meta_description = models.TextField()
 	meta_keywords = models.TextField()
 	meta_title = models.TextField()
+
+	class Meta:
+		verbose_name = "Slide"
+		verbose_name_plural = "Slides"
 
 	@property
 	def imageURL(self):
@@ -143,8 +111,13 @@ class About(models.Model):
 	meta_keywords = models.TextField()
 	meta_title = models.TextField()
 
+
 	def __str__(self):
 		return self.short_description
+	
+	class Meta:
+		verbose_name = "About page"
+		verbose_name_plural = "About Page"
 	
 	@property
 	def ImageURL(self):
@@ -153,3 +126,33 @@ class About(models.Model):
 		except:
 			url = ''
 		return url
+
+class Footer(models.Model):
+	short_company_description = models.TextField(max_length=40)
+	email = models.CharField(max_length=60)
+	address = models.CharField(max_length=100)
+	phone = models.CharField(max_length=40)
+	footer_logo_image = models.ImageField(null=True, blank=True)
+	facebook_link = models.CharField(max_length=250)
+	instagram_link = models.CharField(max_length=250)
+	linkedn_link = models.CharField(max_length=250)
+
+	def save(self, *args, **kwargs):
+		if not self.pk and Footer.objects.exists():
+			raise ValidationError('There can only be only one Footer')
+		return super(Footer, self).save(*args, **kwargs)
+
+	def __str__(self):
+		return self.short_company_description
+	
+	@property
+	def ImageURL(self):
+		try:
+			url = self.footer_logo_image.url
+		except:
+			url = ''
+		return url
+
+	class Meta:
+		verbose_name = "Footer"
+		verbose_name_plural = "Footer"

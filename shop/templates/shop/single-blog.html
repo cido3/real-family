@@ -11,9 +11,9 @@
 					<div class="offset-xl-2 col-xl-6 col-lg-12">
 						<div class="about-text">
 							<ul class="crumbs d-flex">
-								<li><a href="index.html">Home</a></li>
-								<li><a href="index.html"><i class="fa-solid fa-right-long"></i>blog</a></li>
-								<li class="two"><a href="index.html"><i class="fa-solid fa-right-long"></i>Single Blog Page</a></li>
+								<li><a href="{% url 'index' %}">Home</a></li>
+								<li><a href="{% url 'index' %}"><i class="fa-solid fa-right-long"></i>blog</a></li>
+								<li class="two"><a href="{% url 'index' %}"><i class="fa-solid fa-right-long"></i>Single Blog Page</a></li>
 							</ul>
 							<div class="quickeat">
 									<a href="#">restaurants</a>
@@ -50,7 +50,7 @@
   					<p><span>{{blog.title}}</span></p><br>
 					<h2>{{blog.title}}</h2>
 	  				
-	  				{{blog.content}}
+	  				{{blog.content| safe}}
 	  				<div class="row">
 	  					<div class="col-lg-6">
 	  						<div class="photo-blog">

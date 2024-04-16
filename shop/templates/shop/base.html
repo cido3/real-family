@@ -216,9 +216,7 @@
 <img height="150" viewBox="0 0 163 38" src="{% static 'images/main_logo_w.svg' %}" alt="">
                     </a>
                     <h2>Sauces For Your Home Meals</h2>
-                    <p>Vitae congue mauris rhoncus aenean. Enim nulla
-                         aliquet porttitor lacus luctus accumsan
-                            tortor posuere. Tempus egestas sed sed risus pretium quam.</p>
+                    <p>{{footer.short_company_description}}</p>
                 </div>
             </div>
             <div class="col-lg-3 col-md-6 col-sm-12">
@@ -236,11 +234,10 @@
                     <h4>Contacts</h4>
                     <div class="footer-location">
                         <i class="fa-solid fa-location-dot"></i>
-                        <p>1717 Harrison St, San Francisco, CA 94103,
-                                United States</p>
+                        <p>{{footer.address}}</p>
                     </div>
-                    <a href="mailto:quickeat@mail.net"><i class="fa-solid fa-envelope"></i>quickeat@mail.net</a>
-                    <a href="callto:+14253261627"><i class="fa-solid fa-phone"></i>+1 425 326 16 27</a>
+                    <a href="mailto:quickeat@mail.net"><i class="fa-solid fa-envelope"></i>{{footer.email}}</a>
+                    <a href="callto:+14253261627"><i class="fa-solid fa-phone"></i>{{footer.phone}}</a>
                 </div>
                 <ul class="social-media">
                         <li><a href="#"><i class="fa-brands fa-facebook-f"></i></a></li>

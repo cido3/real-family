@@ -25,12 +25,10 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path('', views.index, name='index'),
     path('<int:id>/', views.detail, name='detail'),
-    path('check/', views.checkout, name="checkout"),
     path('cart/', views.cart, name="cart"),
     #path('login/', views.login, name="login"),
     #path('logout/', views.logoutuser, name="logout"),
     #path('signup/', views.signup, name="signup"),
-    path('update_item/', views.updateItem, name="update_item"),
     path('cart_item/', views.cart_item, name="cart_item"),
     path('update_cart/', views.update_cart, name="update_cart"),
     path('process_order/', views.processOrder, name="process_order"),
@@ -42,7 +40,6 @@ urlpatterns = [
     path('404/', views.not_found, name="404"),
     path('products/', views.products, name="products"),
     path('checkout/', views.check, name="check"),
-    path('orders/', views.user_Orders, name="orders"),
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT) 
 
 handler404 = 'shop.views.not_found'

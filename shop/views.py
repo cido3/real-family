@@ -23,7 +23,8 @@ from django.contrib.auth import login as login_auth
 from django.contrib.auth.decorators import login_required
 from django.template.loader import render_to_string
 from django.core import mail
-from django.core.mail import send_mail
+from django.core.mail import EmailMultiAlternatives
+from django.utils.html import strip_tags
 from django.core.mail.message import EmailMessage
 from django.http import JsonResponse
 import json
@@ -36,8 +37,6 @@ from .cart import Cart
 
 # Create your views here.
 def index(request):
-    data = cartData(request)
-    cartItems = data['cartItems']
     product_objects = Products.objects.order_by('-id')[:6]
     slides = Slides.objects.all()
 
@@ -55,46 +54,14 @@ def index(request):
     nums = "a" * product_objects.paginator.num_pages
 
     return render(request, 'shop/index.html',{
-        'product_objects': product_objects, "cartItems": cartItems,'nums':nums, 'slides':slides
+        'product_objects': product_objects, 'nums':nums, 'slides':slides
     })
  
 def detail(request, id):
     product_object = Products.objects.get(id=id)
     return render(request, 'shop/detail.html', {"product_object": product_object,})
 
-#@login_required(login_url="login")
-def checkout(request):
-    data = cartData(request)
-    cartItems = data['cartItems']
-    order = data['order']
-    items = data['items']
 
-    context = {'items':items, 'order':order, 'cartItems':cartItems}
-    #if request.user.customer == '':
-       # messages.info(request, 'Not logged in') 
-    return render(request, 'shop/checkout.html', context)
-    
-    ''' if request.method == "POST":
-        items = request.POST.get('items',"")
-        name = request.POST.get('name',"")
-        email = request.POST.get('email',"")
-        address = request.POST.get('address',"")
-        city = request.POST.get('city',"")
-        state = request.POST.get('state',"")
-        zipcode = request.POST.get('zipcode',"")
-        total = request.POST.get('total',"")
-
-        order = Order(items=items,name=name,email=email,address=address,city=city,state=state,zipcode=zipcode,total=total) 
-        order.save() '''
-'''def cart(request):
-	data = cartData(request)
-
-	cartItems = data['cartItems']
-	order = data['order']
-	items = data['items']
-
-	context = {'items':items, 'order':order, 'cartItems':cartItems}
-	return render(request, 'shop/cart.html', context)'''
 def cart(request):
     data = Cart(request)
     context = { 'cart': data}
@@ -161,44 +128,58 @@ def logoutuser(request):
     logout(request)
     return redirect('login')
 '''
-def updateItem(request):
-    data = json.loads(request.body)
-    productId = data['productId']
-    action = data['action']
-    print('Action:', action)
-    print('ProductId:', productId)
-
-    #customer = request.user.customer
-    product = Products.objects.get(id=productId)
-    #order,  created = Order.objects.create(customer=customer, complete=False)
-    orderItem, created = OrderItem.objects.get_or_create( product=product) #order=order,
-
-    if action == 'add':
-        orderItem.quantity = (int(orderItem.quantity) + 1)
-    elif action == 'remove':
-        orderItem.quantity = (int(orderItem.quantity) - 1)
-
-    orderItem.save()
-
-    if orderItem.quantity <= 0:
-        orderItem.delete()
-
-    #customer, created = Customer.objects.get_or_create(user=request.user)
-
-    return JsonResponse('item was added', safe=False)
 
 def processOrder(request):
     cart = Cart(request)
-    if request.POST.get('action') == 'post':
-        dd = json.loads(request.POST.get('dd'))
-        response =  JsonResponse({'cart':dd})
-        return response
+    if request.method == 'POST' and request.is_ajax():
+        # Get form data
+        name = request.POST.get('Name')
+        r_email = request.POST.get('email')
+        phone = request.POST.get('phone')
+        address = request.POST.get('address')
+        company = request.POST.get('company')
 
-@login_required(login_url="login")
-def user_Orders(request):
-    user = request.user.customer
-    orders = Order.objects.filter(customer=user).filter(complete=True)
-    return render(request, 'shop/orders.html', {'orders':orders, "user":user}) 
+        # Get order items and total order
+        order_items = json.loads(request.POST.get('order_items'))
+        total_order = request.POST.get('total_order')
+
+        from_email = settings.EMAIL_HOST_USER
+        
+        html_content = render_to_string('shop/email_template.html', {'name':name, 'items': order_items, 'total':total_order})
+        text = strip_tags(html_content)
+        email = EmailMultiAlternatives(
+            'testing',
+            text,
+            from_email,
+            [r_email]
+        )
+        email.attach_alternative(html_content, 'text/html')
+        email.send()
+
+        order = Order_request.objects.create(
+            customer=name,
+            email=r_email,
+            phone=phone,
+            total=total_order,
+            items=json.dumps(order_items),  # Convert to JSON string
+            order_total=total_order
+        )
+
+
+        print(order_items)
+        print(total_order)
+
+        # Process the order, send email, etc.
+        # For example, print the captured data
+        print("Name:", name)
+        print("Email:", email)
+        print("Phone:", phone)
+        print("Address:", address)
+        print("Company:", company)
+        print("Order Items:", order_items)
+        print("Total Order:", total_order)
+        response =  JsonResponse({'cart': 'order complete'})
+        return response
 
 def cart_item(request):
     cart = Cart(request)
